@@ -14,8 +14,23 @@ import os
 from pathlib import Path
 import dj_database_url
 from dotenv import load_dotenv
+from django.core.exceptions import ImproperlyConfigured
+from django.core.management.utils import get_random_secret_key
 
 load_dotenv()
+
+
+def env_bool(name, default=False):
+    """Read an on/off setting from the environment ("True", "1", "yes" mean on)."""
+    value = os.environ.get(name)
+    if value is None:
+        return default
+    return value.strip().lower() in ('true', '1', 'yes', 'on')
+
+
+def env_list(name, default=''):
+    """Read a comma-separated list from the environment, e.g. "a.com,b.com"."""
+    return [item.strip() for item in os.environ.get(name, default).split(',') if item.strip()]
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -29,26 +44,30 @@ CLOUDINARY_STORAGE = {
 }
 
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/5.0/howto/deployment/checklist/
+# Security settings come from environment variables (a local .env file or the
+# hosting provider's settings). See .env.example for the full list.
+# Deployment checklist: https://docs.djangoproject.com/en/5.0/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-i5*b&+70untfcm03^*zy1g@8^$9b8rqb5-1_t=x(%rdo)r#e@b')
+# Debug is OFF unless DEBUG is explicitly set to True. Never turn it on in production:
+# it shows visitors your settings and code whenever an error happens.
+DEBUG = env_bool('DEBUG', default=False)
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get('DEBUG', 'False') == 'False'
+# The secret key must come from the environment. In local development only, a random
+# temporary key is used if none is set (logins are then reset on every restart).
+SECRET_KEY = os.environ.get('SECRET_KEY')
+if not SECRET_KEY:
+    if DEBUG:
+        SECRET_KEY = get_random_secret_key()
+    else:
+        raise ImproperlyConfigured(
+            'SECRET_KEY is not set. Add it to your environment (see .env.example).'
+        )
 
-ALLOWED_HOSTS = [
-    '8000-michaeltaky-aduanepafie-bnu5vcpyjvn.ws.codeinstitute-ide.net',
-    'aduanepa-fie-cfd5a7f7eb6e.herokuapp.com',
-    'localhost',
-    '127.0.0.1'
-]
+# Domains the site may be served from, e.g. "aduanepa-fie.example.com,localhost"
+ALLOWED_HOSTS = env_list('ALLOWED_HOSTS', default='localhost,127.0.0.1')
 
-CSRF_TRUSTED_ORIGINS = [
-    'https://8000-michaeltaky-aduanepafie-bnu5vcpyjvn.ws.codeinstitute-ide.net',
-    'https://aduanepa-fie-cfd5a7f7eb6e.herokuapp.com'
-]
+# Full origins trusted for form posts over HTTPS, e.g. "https://aduanepa-fie.example.com"
+CSRF_TRUSTED_ORIGINS = env_list('CSRF_TRUSTED_ORIGINS')
 
 # Application definition
 INSTALLED_APPS = [
@@ -147,12 +166,16 @@ if not DEBUG:
     STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
 if not DEBUG:
+    # Cookies only travel over HTTPS, and all traffic is redirected to HTTPS
     CSRF_COOKIE_SECURE = True
     SESSION_COOKIE_SECURE = True
-    SECURE_BROWSER_XSS_FILTER = True
     SECURE_CONTENT_TYPE_NOSNIFF = True
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
-    SECURE_SSL_REDIRECT = True    
+    SECURE_SSL_REDIRECT = env_bool('SECURE_SSL_REDIRECT', default=True)
+    # HSTS tells browsers to always use HTTPS. Start small (e.g. 3600) once the site
+    # is live on HTTPS, then raise it to 31536000 (one year). 0 leaves it off.
+    SECURE_HSTS_SECONDS = int(os.environ.get('SECURE_HSTS_SECONDS', '0'))
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = SECURE_HSTS_SECONDS > 0
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
@@ -181,7 +204,8 @@ LOGGING = {
     'loggers': {
         'django': {
             'handlers': ['console'],
-            'level': 'DEBUG',
+            # Detailed logs only when debugging; production logs warnings and errors
+            'level': os.environ.get('DJANGO_LOG_LEVEL', 'DEBUG' if DEBUG else 'WARNING'),
         },
     },
 }

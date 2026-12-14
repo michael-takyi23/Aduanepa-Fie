@@ -82,15 +82,18 @@ source venv/bin/activate  # On Windows, use venv\Scripts\activate
    pip install -r requirements.txt
 
 4. Set up environment variables:
-   Create a `.env` file in the project root and add the following:
+   Copy `.env.example` to `.env` in the project root and fill in the values.
+   For local development, `DEBUG=True` is enough to get started; a temporary
+   secret key is created automatically while debugging. On a live site,
+   `SECRET_KEY` and `ALLOWED_HOSTS` must be set and `DEBUG` must be left out
+   (it is off by default). The `.env` file is ignored by Git and must never be committed.
 
-   SECRET_KEY=your_secret_key
+5. Create the database and load the tables and menu:
+   python manage.py migrate
+   python manage.py populate_db
 
-   DEBUG=True
+   The database file (`db.sqlite3`) is created locally and is not stored in the repository.
 
-   ALLOWED_HOSTS=localhost,127.0.0.1
-
-5. Run migrations: python manage.py migrate
 6. Create a superuser: python manage.py createsuperuser
 
 7. Run the development server: python manage.py runserver
