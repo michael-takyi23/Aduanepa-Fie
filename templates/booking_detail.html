@@ -8,10 +8,12 @@
     <div class="card-body">
         <h5 class="card-title">Booking for {{ booking.user.username }}</h5>
         <p class="card-text">Table: {{ booking.table.number }}</p>
-        <p class="card-text">Date: {{ booking.date }}</p>
-        <p class="card-text">Time: {{ booking.time }}</p>
+        <p class="card-text">Date: {{ booking.date|date:"D j M Y" }}</p>
+        <p class="card-text">Time: {{ booking.time|time:"H:i" }}</p>
         <p class="card-text">Guests: {{ booking.guests }}</p>
+        <a href="{% url 'update_booking' booking.id %}" class="btn btn-outline-primary">Edit Booking</a>
         <a href="{% url 'cancel_booking' booking.id %}" class="btn btn-danger">Cancel Booking</a>
+        <a href="{% url 'my_bookings' %}" class="btn btn-secondary">Back</a>
     </div>
 </div>
 {% endblock %}

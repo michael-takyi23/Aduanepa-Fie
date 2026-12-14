@@ -20,13 +20,17 @@ from django.contrib import admin
 from django.conf.urls.static import static
 from django.urls import path, include
 
-from django.conf.urls import handler404, handler500
 from django.shortcuts import render
 from django.views.generic import TemplateView
 
-# view for the error page defined
-def custom_error_page(request, exception=None):
-    return render(request, 'error.html')
+# Custom error pages. They must return the real error status (404/500),
+# otherwise browsers and search engines treat the error page as a normal page.
+def page_not_found(request, exception=None):
+    return render(request, 'error.html', status=404)
+
+
+def server_error(request):
+    return render(request, 'error.html', status=500)
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -38,6 +42,6 @@ if settings.DEBUG:
     urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
-handler404 = custom_error_page  # Handles 404 errors
-handler500 = custom_error_page  # Handles 500 errors
+handler404 = page_not_found
+handler500 = server_error
 

@@ -1,6 +1,5 @@
 from django.urls import path
 from . import views
-from .views import update_booking
 
 urlpatterns = [
     path('', views.home, name='home'),
@@ -9,6 +8,7 @@ urlpatterns = [
     path('my_bookings/', views.my_bookings, name='my_bookings'),
     path('cancel_booking/<int:booking_id>/', views.cancel_booking, name='cancel_booking'),
     path('register/', views.register, name='register'),
-    path('booking/update/<int:booking_id>/', update_booking, name='update_booking'),
+    path('booking/<int:booking_id>/', views.booking_detail, name='booking_detail'),
+    path('booking/update/<int:booking_id>/', views.update_booking, name='update_booking'),
 ]
 

@@ -1,12 +1,10 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.contrib.auth.forms import UserCreationForm
 from .models import Booking, Table, MenuItem
 from .forms import BookingForm
 from django.utils import timezone
-from django.views.generic import UpdateView
-from django.urls import reverse_lazy
+from .availability import save_booking_with_table
 from .utils import send_booking_email
 from .forms import CustomUserCreationForm
 
@@ -27,6 +25,21 @@ def register(request):
         form = CustomUserCreationForm()
     return render(request, 'registration/register.html', {'form': form})
 
+def _booking_summary(booking):
+    return (
+        f"Date: {booking.date:%A, %d %B %Y}\n"
+        f"Time: {booking.time:%H:%M}\n"
+        f"Guests: {booking.guests}\n"
+        f"Table: {booking.table.number}\n"
+    )
+
+
+NO_TABLE_MESSAGE = (
+    'Sorry, no table for {guests} is free at {time:%H:%M} on {date:%d %B}. '
+    'Please try another time or date.'
+)
+
+
 @login_required
 def create_booking(request):
     if request.method == 'POST':
@@ -34,42 +47,31 @@ def create_booking(request):
         if form.is_valid():
             booking = form.save(commit=False)
             booking.user = request.user
-            
-            # Logic to assign a table based on availability
-            available_table = Table.objects.filter(
-                capacity__gte=booking.guests
-            ).exclude(
-                booking__date=booking.date,
-                booking__time=booking.time
-            ).first()
-            if available_table:
-                booking.table = available_table
-                booking.save()
-
-                # Send confirmation email
-                subject = "Booking Confirmation"
-                message = (
+            if save_booking_with_table(booking):
+                send_booking_email(
+                    'Booking Confirmation',
                     f"Dear {request.user.username},\n\n"
-                    f"Your booking has been confirmed:\n"
-                    f"Date: {booking.date}\n"
-                    f"Time: {booking.time}\n"
-                    f"Guests: {booking.guests}\n\n"
-                    f"We look forward to hosting you at Aduanepa Fie!"
+                    f"Your booking has been confirmed:\n{_booking_summary(booking)}\n"
+                    f"We look forward to hosting you at Aduanepa Fie!",
+                    request.user.email,
                 )
-                send_booking_email(subject, message, request.user.email)
-
                 messages.success(request, 'Booking created successfully!')
                 return redirect('my_bookings')
-            else:
-                messages.error(request, 'No tables available for the selected date and time.')
+            messages.error(request, NO_TABLE_MESSAGE.format(
+                guests=booking.guests, time=booking.time, date=booking.date))
     else:
         form = BookingForm()
     return render(request, 'create_booking.html', {'form': form})
 
+
 @login_required
 def my_bookings(request):
-    bookings = Booking.objects.filter(user=request.user)
-    return render(request, 'my_bookings.html', {'bookings': bookings})
+    today = timezone.localdate()
+    bookings = Booking.objects.filter(user=request.user).select_related('table')
+    return render(request, 'my_bookings.html', {
+        'upcoming': bookings.filter(date__gte=today).order_by('date', 'time'),
+        'past': bookings.filter(date__lt=today).order_by('-date', '-time'),
+    })
 
 @login_required
 def cancel_booking(request, booking_id):
@@ -85,7 +87,6 @@ def cancel_booking(request, booking_id):
             f"We hope to see you again at Aduanepa Fie!"
         )
         send_booking_email(subject, message, request.user.email)
-
         booking.delete()
         messages.success(request, 'Booking cancelled successfully!')
         return redirect('my_bookings')
@@ -103,28 +104,26 @@ def booking_detail(request, booking_id):
 @login_required
 def update_booking(request, booking_id):
     booking = get_object_or_404(Booking, id=booking_id, user=request.user)
+    current_table = booking.table
     if request.method == 'POST':
         form = BookingForm(request.POST, instance=booking)
         if form.is_valid():
             updated_booking = form.save(commit=False)
-            updated_booking.user = request.user
-            # Check if the new date and time are available for the booking
-            available_table = Table.objects.filter(
-                capacity__gte=updated_booking.guests
-            ).exclude(
-                booking__date=updated_booking.date,
-                booking__time=updated_booking.time
-            ).first()
-
-            if available_table:
-                updated_booking.table = available_table
-                updated_booking.save()
+            # Keep the current table if it is still free at the new time
+            if save_booking_with_table(updated_booking, prefer_table=current_table):
+                send_booking_email(
+                    'Booking Updated',
+                    f"Dear {request.user.username},\n\n"
+                    f"Your booking has been changed:\n{_booking_summary(updated_booking)}\n"
+                    f"We look forward to hosting you at Aduanepa Fie!",
+                    request.user.email,
+                )
                 messages.success(request, 'Booking updated successfully!')
                 return redirect('my_bookings')
-            else:
-                messages.error(request, 'No tables available for the selected date and time.')
+            messages.error(request, NO_TABLE_MESSAGE.format(
+                guests=updated_booking.guests, time=updated_booking.time,
+                date=updated_booking.date))
     else:
         form = BookingForm(instance=booking)
-    
-    return render(request, 'update_booking.html', {'form': form, 'booking': booking})
 
+    return render(request, 'update_booking.html', {'form': form, 'booking': booking})

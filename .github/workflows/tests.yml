@@ -1,0 +1,31 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      # Local-development settings: SQLite database, emails printed, temporary secret key
+      DEBUG: "True"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+          cache: pip
+
+      - name: Install packages
+        run: pip install -r requirements.txt
+
+      - name: Check the project for problems
+        run: python manage.py check
+
+      - name: Run the tests
+        run: python manage.py test --verbosity 2
+
+      - name: Check no database migrations are missing
+        run: python manage.py makemigrations --check --dry-run
