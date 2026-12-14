@@ -32,6 +32,21 @@ Aduanepa Fie is a full-stack web application for a restaurant booking system. Th
 ![Menu display](static/images/menu_display.png)
 ### Table reservation system
 ![Table reservation](static/images/table_reservation.png)
+
+**Booking rules** (all set in `bookings/availability.py`, so they are easy to change):
+
+| Rule | Setting |
+| --- | --- |
+| Booking times | 12:00 to 21:00, in 30-minute slots |
+| Seating length | Each booking holds its table for 2 hours |
+| How far ahead | Up to 90 days, never in the past (Leipzig time) |
+| Party size | 1 guest up to the largest table (currently 4) |
+
+- A table is free when no other booking on it overlaps the 2-hour seating. Back-to-back bookings (one ends at 20:00, the next starts at 20:00) are allowed.
+- Each party gets the smallest table that fits, so larger tables stay free for larger groups.
+- The suitable tables are locked while a booking is saved, so two guests booking the same slot at the same moment cannot get the same table.
+- When a booking is edited, it keeps its table if that table is still free at the new time.
+- If no table is free, the guest sees a clear message and nothing is saved.
 ### Booking management (view, create, update, cancel)
 ![Booking management](static/images/booking_management.png)
 ### Admin panel for staff to manage bookings and menu items
@@ -164,33 +179,37 @@ We are using a Kanban board to manage tasks, user stories, and sprints. You can 
 
 ## Testing
 
-1. Unit Tests
+### Automated tests
 
-   Unit tests are crucial for verifying the functionality of individual components or pieces of code, such as models, views, and utility functions.
-   
-   - Models : the behavior of each model was tested, including methods, field validations, and relationships between models. For Example:  A test that a Booking object can be created with valid data, and cannot be created with invalid data (e.g., missing required fields).
+`bookings/tests.py` contains 30 automated tests. They run on GitHub Actions on every
+push (`.github/workflows/tests.yml`), and can be run locally with:
 
-   - Views: Test the output of view functions, ensuring they return the correct templates, status codes, and context data. For example: A test that the home view returns a status code of 200 and uses the correct template.
+    python manage.py test
 
-   - Forms: Test that forms handle valid and invalid input correctly. For example: A test that the BookingForm can correctly validate guest numbers and dates.
+Each test runs as if it were a fixed date and time, so results never depend on the day.
+They cover:
 
-2. Integration Tests
+- **Availability:** overlapping seatings block a table, back-to-back seatings do not,
+  bookings at other times or on other days do not block a table, the smallest suitable
+  table is chosen, larger tables are used when small ones are full, a full slot returns
+  no table, and editing keeps the current table.
+- **Booking form:** at least 1 guest and no more than the largest table, only
+  opening-hours slots, no past dates or times, no dates more than 90 days ahead, and the
+  edit form shows the current time.
+- **Pages:** booking pages require login, creating a booking assigns a table and sends
+  a confirmation email, a full slot shows a message and saves nothing, two bookings for
+  the same slot get different tables, a failing email does not break a booking, editing
+  and cancelling work, guests cannot see or change other people's bookings, My Bookings
+  lists upcoming and past bookings separately, and unknown pages return a real 404.
 
-   Integration tests are used to verify that different parts of the system work together as expected. This includes testing the interaction between different components like views, templates, and models.
+The workflow also runs Django's system check and confirms no database migrations are missing.
 
-    - End-to-End Functionality: Test the entire booking flow, from selecting a date and time to confirming a booking, ensuring all parts work together. For example: A test that a user can navigate to the booking page, fill out a form, and successfully create a booking.
+### Manual testing
 
-   - Database Integration: Ensure that the application correctly reads from and writes to the database. For example: A test that creating a new Booking via the form saves the correct data in the database.
-   
-3. User Acceptance Testing (UAT)
-
-   UAT involves testing the system from the user's perspective to ensure that it meets their expectations and requirements.
-
-   - Functional Testing: Test the core functionalities from a user's perspective, ensuring they can accomplish key tasks without issues. For example: Verify that users can register, log in, view the menu, book a table, and view/cancel their bookings.
-
-   - Usability Testing: Evaluate the user interface and experience, ensuring that it is intuitive and easy to navigate. 
-
-   - Security Testing: Ensure that the system is secure, particularly focusing on authentication and data protection. For example: Test that only authenticated users can access specific features like viewing or canceling their bookings.
+- **User acceptance:** register, log in, view the menu, book a table, then view, edit
+  and cancel the booking, on desktop and mobile.
+- **Security:** pages for bookings redirect to the login page when logged out, and
+  another user's booking pages return "not found".
 
 3. Validator Testing (VT)
    - HTML
