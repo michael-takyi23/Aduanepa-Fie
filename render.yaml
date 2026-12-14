@@ -1,0 +1,37 @@
+# Render Blueprint: creates the Aduanepa-Fie web service.
+# In Render: New > Blueprint > pick this repository. Values marked "sync: false"
+# are asked for once in the Render dashboard and are never stored in Git.
+services:
+  - type: web
+    name: aduanepa-fie
+    runtime: python
+    plan: free
+    buildCommand: ./build.sh
+    startCommand: gunicorn restaurant_project.wsgi:application
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      # PostgreSQL connection string from Neon (free, does not expire)
+      - key: DATABASE_URL
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: SENDGRID_API_KEY
+        sync: false
+      # A sender address verified in SendGrid
+      - key: DEFAULT_FROM_EMAIL
+        sync: false
+      # Admin account created on the first deploy
+      - key: DJANGO_SUPERUSER_USERNAME
+        sync: false
+      - key: DJANGO_SUPERUSER_EMAIL
+        sync: false
+      - key: DJANGO_SUPERUSER_PASSWORD
+        sync: false
+      # Two workers fit comfortably in the free plan's memory
+      - key: WEB_CONCURRENCY
+        value: 2

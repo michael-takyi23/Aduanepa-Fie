@@ -37,12 +37,20 @@ class Command(BaseCommand):
                     }
                 )
                 
-               # Upload image to Cloudinary
-                image_path = os.path.join('static', 'images', item['image'])
-                self.stdout.write(f"Checking for image: {image_path}")
+                # Upload the image to Cloudinary only once. This command runs on every
+                # deploy, so items that already have an image are left alone.
+                if menu_item.image:
+                    self.stdout.write(f"Image already set for {item['name']}, skipping upload")
+                    continue
+                if not settings.CLOUDINARY_STORAGE.get('CLOUD_NAME'):
+                    self.stdout.write(self.style.WARNING(
+                        f"Cloudinary is not configured, no image uploaded for {item['name']}"
+                    ))
+                    continue
+                image_path = os.path.join(settings.BASE_DIR, 'static', 'images', item['image'])
                 if os.path.exists(image_path):
-                    upload_result = upload(image_path)
-                    menu_item.image = upload_result['url']
+                    upload_result = upload(image_path, folder='aduanepa-fie/menu')
+                    menu_item.image = upload_result['public_id']
                     menu_item.save()
                     self.stdout.write(self.style.SUCCESS(f"Image uploaded and saved: {item['image']}"))
                 else:

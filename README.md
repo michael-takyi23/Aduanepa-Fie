@@ -57,14 +57,14 @@ Aduanepa Fie is a full-stack web application for a restaurant booking system. Th
 
 ## Technologies Used
 
-- Django 5.0.7
+- Django 5.0.14
 - Python 3.12
 - SQLite (development) / PostgreSQL (production)
 - HTML, CSS, JavaScript
 - Bootstrap 5
 - Whitenoise for static file serving
 - Gunicorn for WSGI server
-- Heroku
+- Render (hosting) and Neon (PostgreSQL)
 - Cloudinary for cloud-based media assets
 - Balsamic for wireframes
 
@@ -206,12 +206,49 @@ We are using a Kanban board to manage tasks, user stories, and sprints. You can 
 
 ## Deployment
 
-This project is deployed on Heroku. To deploy your own instance:
+The live site runs on [Render](https://render.com) (free web service) with a free
+PostgreSQL database from [Neon](https://neon.tech), menu images on Cloudinary and
+booking emails through SendGrid. Render's own free database is deleted after 30 days,
+which is why the database lives on Neon.
 
-1. Create a new Heroku app
-2. Set up the necessary environment variables in Heroku's config vars
-3. Connect your GitHub repository to the Heroku app
-4. Enable automatic deploys or manually deploy your main branch
+The repository contains everything Render needs:
+
+| File | Purpose |
+| --- | --- |
+| `render.yaml` | Render Blueprint: the web service, its commands and the settings it needs |
+| `build.sh` | Runs on every deploy: installs packages, collects static files, migrates, loads the tables and menu, creates the admin account once |
+| `.python-version` | Pins Python 3.12 (Django 5.0 does not support newer versions) |
+| `.env.example` | Lists every setting, with explanations |
+
+### Steps
+
+1. **Create the database:** sign up at Neon, create a project, and copy its
+   connection string (it starts with `postgresql://` and ends with `?sslmode=require`).
+2. **Get the service keys:** from Cloudinary (cloud name, API key, API secret) and
+   SendGrid (an API key and a verified sender email address).
+3. **Create the web service:** in Render choose **New > Blueprint**, connect this
+   GitHub repository and select it. Render reads `render.yaml`.
+4. **Fill in the settings** Render asks for: `DATABASE_URL` (from Neon), the three
+   `CLOUDINARY_*` values, `SENDGRID_API_KEY`, `DEFAULT_FROM_EMAIL`, and the
+   `DJANGO_SUPERUSER_*` values for the admin account. `SECRET_KEY` is generated
+   automatically. `DEBUG` is not set, so it stays off.
+5. **Deploy:** Render runs `build.sh` and starts the site with Gunicorn. The address
+   (e.g. `https://aduanepa-fie.onrender.com`) is added to the allowed hosts automatically.
+6. **Log in to `/admin`** with the admin account to manage bookings and the menu.
+   Change `DJANGO_SUPERUSER_PASSWORD` in Render afterwards if you like; it is only
+   used when the account is first created.
+
+Every push to `main` deploys automatically.
+
+### Things to know about the free plan
+
+- After 15 minutes without visitors the site goes to sleep; the next visit takes about
+  a minute to wake it up.
+- Files saved on the server are lost on each deploy or restart, which is why the
+  database and images are stored on Neon and Cloudinary.
+- Render blocks normal SMTP email on the free plan. Booking emails use SendGrid's web
+  API, which is not affected. If an email fails, the booking still goes through and the
+  error is logged.
 
 ## Future Enhancements
 
