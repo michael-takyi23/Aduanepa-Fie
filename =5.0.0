@@ -1,2 +1,0 @@
-Requirement already satisfied: sendgrid in /workspace/.pyenv_mirror/user/current/lib/python3.12/site-packages (3.6.5)
-Requirement already satisfied: python-http-client>=2.1.1 in /workspace/.pyenv_mirror/user/current/lib/python3.12/site-packages (from sendgrid) (3.3.7)
