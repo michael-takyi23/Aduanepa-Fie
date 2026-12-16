@@ -25,13 +25,13 @@ Aduanepa Fie is a full-stack web application for a restaurant booking system. Th
 ## Features
 
 ### User registration and authentication
-![User registration and authentication](static/images/user_registration.png)
-![User registration and authentication](static/images/user_authentication.png)
+![Sign-up page on desktop and phone](static/images/user_registration.png)
+![Login page on desktop and phone](static/images/user_authentication.png)
 ### Restaurant menu display
 ### Visually appealing menu with food images
-![Menu display](static/images/menu_display.png)
+![Menu page on desktop and phone](static/images/menu_display.png)
 ### Table reservation system
-![Table reservation](static/images/table_reservation.png)
+![Booking form on desktop and phone](static/images/table_reservation.png)
 
 **Booking rules** (all set in `bookings/availability.py`, so they are easy to change):
 
@@ -48,7 +48,7 @@ Aduanepa Fie is a full-stack web application for a restaurant booking system. Th
 - When a booking is edited, it keeps its table if that table is still free at the new time.
 - If no table is free, the guest sees a clear message and nothing is saved.
 ### Booking management (view, create, update, cancel)
-![Booking management](static/images/booking_management.png)
+![My Bookings page on desktop and phone](static/images/booking_management.png)
 ### Admin panel for staff to manage bookings and menu items
 ![Admin](static/images/admin_panel.png)
 ![Admin](static/images/admin_panel2.png)
@@ -56,10 +56,10 @@ Aduanepa Fie is a full-stack web application for a restaurant booking system. Th
 
 The dishes sit as round plates on a deep green table, and kente appears as a woven strip. Colours, type and layout live in `static/css/styles.css` (colours are the variables at the top). Shared pieces are in `templates/base.html` and `templates/partials/`. No fonts, styles or scripts load from other sites. The yellow demo notice is the `demo-notice` line in `templates/base.html`: remove it if the restaurant ever opens for real.
 
-The screenshots in this README show the earlier design.
+The screenshots use sample bookings, not real guests.
 
 ### Responsive design for mobile and desktop use
-![Alt text](static/images/responsive_design.png)
+![Home page on desktop and phone](static/images/responsive_design.png)
 
 ## Wireframes
 
@@ -187,7 +187,7 @@ We are using a Kanban board to manage tasks, user stories, and sprints. You can 
 
 ### Automated tests
 
-`bookings/tests.py` contains 30 automated tests. They run on GitHub Actions on every
+`bookings/tests.py` contains 35 automated tests. They run on GitHub Actions on every
 push (`.github/workflows/tests.yml`), and can be run locally with:
 
     python manage.py test
@@ -207,6 +207,8 @@ They cover:
   the same slot get different tables, a failing email does not break a booking, editing
   and cancelling work, guests cannot see or change other people's bookings, My Bookings
   lists upcoming and past bookings separately, and unknown pages return a real 404.
+- **Public pages:** the home page shows the dishes and the real booking rules, the menu
+  shows names, prices and photos, visitors can sign up, and every page shows the demo notice.
 
 The workflow also runs Django's system check and confirms no database migrations are missing.
 
@@ -225,6 +227,8 @@ The workflow also runs Django's system check and confirms no database migrations
 4. Lighthouse Testing (LT)
 
    Lighthouse test on accessibility through the Dev-tools on google chrome for both smart devices and desktops respectively.
+   These results were measured on the earlier design (2024).
+
    ![Desktop](static/images/lh-1.png)
    -----------------------------------
    ![Mobile](static/images/lh-2.png)
