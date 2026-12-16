@@ -1,19 +1,23 @@
 {% extends 'base.html' %}
+{% load static %}
 
-{% block title %}Booking Detail{% endblock %}
+{% block title %}Your booking{% endblock %}
 
 {% block content %}
-<h2>Booking Detail</h2>
-<div class="card">
-    <div class="card-body">
-        <h5 class="card-title">Booking for {{ booking.user.username }}</h5>
-        <p class="card-text">Table: {{ booking.table.number }}</p>
-        <p class="card-text">Date: {{ booking.date|date:"D j M Y" }}</p>
-        <p class="card-text">Time: {{ booking.time|time:"H:i" }}</p>
-        <p class="card-text">Guests: {{ booking.guests }}</p>
-        <a href="{% url 'update_booking' booking.id %}" class="btn btn-outline-primary">Edit Booking</a>
-        <a href="{% url 'cancel_booking' booking.id %}" class="btn btn-danger">Cancel Booking</a>
-        <a href="{% url 'my_bookings' %}" class="btn btn-secondary">Back</a>
+<div class="form-page">
+    <div class="form-page__photo"><img class="plate" src="{% static 'images/plate_banku.webp' %}" alt=""></div>
+    <div class="form-page__body">
+        <h1>{{ booking.date|date:"l j F" }} at {{ booking.time|time:"H:i" }}</h1>
+        <ul class="facts">
+            <li>Name: {{ booking.user.username }}</li>
+            <li>Guests: {{ booking.guests }}</li>
+            <li>Table: {{ booking.table.number }}</li>
+        </ul>
+        <div class="actions">
+            <a href="{% url 'update_booking' booking.id %}" class="btn btn-primary btn-lg">Change booking</a>
+            <a href="{% url 'cancel_booking' booking.id %}" class="btn btn-danger-quiet btn-lg">Cancel booking</a>
+        </div>
+        <p class="form-page__switch"><a href="{% url 'my_bookings' %}">Back to my bookings</a></p>
     </div>
 </div>
 {% endblock %}

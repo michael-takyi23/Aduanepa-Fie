@@ -52,6 +52,12 @@ Aduanepa Fie is a full-stack web application for a restaurant booking system. Th
 ### Admin panel for staff to manage bookings and menu items
 ![Admin](static/images/admin_panel.png)
 ![Admin](static/images/admin_panel2.png)
+### Design
+
+The dishes sit as round plates on a deep green table, and kente appears as a woven strip. Colours, type and layout live in `static/css/styles.css` (colours are the variables at the top). Shared pieces are in `templates/base.html` and `templates/partials/`. No fonts, styles or scripts load from other sites. The yellow demo notice is the `demo-notice` line in `templates/base.html`: remove it if the restaurant ever opens for real.
+
+The screenshots in this README show the earlier design.
+
 ### Responsive design for mobile and desktop use
 ![Alt text](static/images/responsive_design.png)
 
@@ -76,7 +82,7 @@ Aduanepa Fie is a full-stack web application for a restaurant booking system. Th
 - Python 3.12
 - SQLite (development) / PostgreSQL (production)
 - HTML, CSS, JavaScript
-- Bootstrap 5
+- Hand-written CSS (no framework) with self-hosted Archivo Black and Fira Sans
 - Whitenoise for static file serving
 - Gunicorn for WSGI server
 - Render (hosting) and Neon (PostgreSQL)

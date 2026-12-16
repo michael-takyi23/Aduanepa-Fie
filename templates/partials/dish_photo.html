@@ -1,0 +1,6 @@
+{% load static cloudinary %}
+{% if item.image %}
+<img src="{% cloudinary_url item.image width=800 height=800 crop='fill' quality='auto' fetch_format='auto' secure=True %}" alt="{{ item.name }}" width="800" height="800" loading="lazy">
+{% else %}
+<img src="{% static 'images/default_image.jpg' %}" alt="" width="800" height="800" loading="lazy">
+{% endif %}

@@ -1,39 +1,46 @@
 {% extends 'base.html' %}
 
-{% block title %}My Bookings{% endblock %}
+{% block title %}My bookings{% endblock %}
 
 {% block content %}
-    <h2>My Bookings</h2>
-
-    <h3 class="h5 mt-4">Upcoming</h3>
+<div class="page-head">
+    <div class="wrap">
+        <h1>My bookings</h1>
+    </div>
+</div>
+<div class="section wrap">
     {% if upcoming %}
-        <ul class="list-group">
+    <h2>Coming up</h2>
+    <ul class="bookings">
         {% for booking in upcoming %}
-            <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center">
-                <a href="{% url 'booking_detail' booking.id %}">
-                    {{ booking.date|date:"D j M Y" }} at {{ booking.time|time:"H:i" }}
-                    – {{ booking.guests }} guest{{ booking.guests|pluralize }}, table {{ booking.table.number }}
-                </a>
-                <span class="mt-2 mt-sm-0">
-                    <a href="{% url 'update_booking' booking.id %}" class="btn btn-outline-primary btn-sm">Edit</a>
-                    <a href="{% url 'cancel_booking' booking.id %}" class="btn btn-danger btn-sm">Cancel</a>
-                </span>
-            </li>
+        <li class="booking">
+            <p class="booking__date"><span>{{ booking.date|date:"j" }}</span> {{ booking.date|date:"M" }}</p>
+            <div class="booking__info">
+                <a href="{% url 'booking_detail' booking.id %}">{{ booking.date|date:"l" }} at {{ booking.time|time:"H:i" }}</a>
+                <p>{{ booking.guests }} guest{{ booking.guests|pluralize }}, table {{ booking.table.number }}</p>
+            </div>
+            <div class="booking__actions">
+                <a href="{% url 'update_booking' booking.id %}" class="btn btn-quiet">Change</a>
+                <a href="{% url 'cancel_booking' booking.id %}" class="btn btn-danger-quiet">Cancel</a>
+            </div>
+        </li>
         {% endfor %}
-        </ul>
+    </ul>
     {% else %}
-        <p>You have no upcoming bookings. <a href="{% url 'create_booking' %}">Book a table</a></p>
+    <div class="empty">
+        <h2>No tables booked yet</h2>
+        <p>Pick a day and come and eat with us.</p>
+        <a href="{% url 'create_booking' %}" class="btn btn-primary btn-lg">Book a table</a>
+    </div>
     {% endif %}
 
     {% if past %}
-        <h3 class="h5 mt-4">Past</h3>
-        <ul class="list-group">
+    <h2 class="bookings-past-title">Past visits</h2>
+    <ul class="bookings-past">
         {% for booking in past %}
-            <li class="list-group-item text-muted">
-                {{ booking.date|date:"D j M Y" }} at {{ booking.time|time:"H:i" }}
-                – {{ booking.guests }} guest{{ booking.guests|pluralize }}
-            </li>
+        <li>{{ booking.date|date:"D j M Y" }} at {{ booking.time|time:"H:i" }}, {{ booking.guests }} guest{{ booking.guests|pluralize }}</li>
         {% endfor %}
-        </ul>
+    </ul>
     {% endif %}
+</div>
 {% endblock %}

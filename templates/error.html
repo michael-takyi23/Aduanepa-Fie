@@ -3,36 +3,17 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Oops! Something Went Wrong</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            text-align: center;
-            padding: 50px;
-            color: #ffffffda;
-            background-color: black;
-        }
-        h1 {
-            font-size: 4em;
-            margin-top: 3ch;
-        }
-        p {
-            font-size: 2em;
-            color: rgb(250, 0, 0)
-        }
-        a {
-            color: #deff08;
-            text-decoration: none;
-        }
-        a:hover {
-            text-decoration: underline;
-        }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Page not available | Aduanepa Fie</title>
+    <link rel="icon" href="{% static 'favicon/favicon.ico' %}" sizes="any">
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
 </head>
 <body>
-    <h1>Oops! Something went wrong.</h1>
-    <p>We're sorry, but the page you're looking for doesn't exist or an error occurred.</p>
-    <a href="{% url 'home' %}">Go back to Home</a>
+    <main class="error-page">
+        <img class="plate" src="{% static 'images/plate_kelewele.webp' %}" alt="" width="560" height="560">
+        <h1>This page isn’t on the menu</h1>
+        <p>The link may be wrong, or something broke on our side. Go back to the start and try again.</p>
+        <a class="btn btn-primary btn-lg" href="{% url 'home' %}">Go to the home page</a>
+    </main>
 </body>
 </html>

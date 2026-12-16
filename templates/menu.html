@@ -1,26 +1,32 @@
 {% extends 'base.html' %}
-{% load static %}
 
-{% block title %}Menu - Aduanepa Fie{% endblock %}
+{% block title %}Menu{% endblock %}
 
 {% block content %}
-    <h2>Our Menu</h2>
-    <div class="row">
-    {% for item in menu_items %}
-        <div class="col-md-5 mb-5">
-            <div class="card">
-                {% if item.image %}
-                    <img src="{{ item.image.url }}" class="card-img-top" alt="{{ item.name }}">
-                {% else %}
-                    <img src="{% static 'images/default_food.jpg' %}" class="card-img-top" alt="{{ item.name }}">
-                {% endif %}
-                <div class="card-body">
-                    <h5 class="card-title">{{ item.name }}</h5>
-                    <p class="card-text">{{ item.description }}</p>
-                    <p class="card-text"><strong>Price: ${{ item.price }}</strong></p>
-                </div>
-            </div>
-        </div>
-    {% endfor %}
+<div class="page-head">
+    <div class="wrap">
+        <h1>Menu</h1>
+        <p>Rice, plantain, fufu, banku and plenty of pepper.</p>
     </div>
+</div>
+<div class="section wrap">
+    <ul class="dishes">
+        {% for item in menu_items %}
+        <li class="dish">
+            {% include 'partials/dish_photo.html' %}
+            <div class="dish__text">
+                <h2>{{ item.name }}</h2>
+                <p class="dish__price">€{{ item.price }}</p>
+                <p>{{ item.description }}</p>
+            </div>
+        </li>
+        {% empty %}
+        <li>The menu is being updated. Please check back soon.</li>
+        {% endfor %}
+    </ul>
+    <div class="menu-end">
+        <h2>Hungry?</h2>
+        <a class="btn btn-primary btn-lg" href="{% url 'create_booking' %}">Book a table</a>
+    </div>
+</div>
 {% endblock %}

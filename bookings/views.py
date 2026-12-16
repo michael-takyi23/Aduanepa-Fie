@@ -4,6 +4,7 @@ from django.contrib import messages
 from .models import Booking, Table, MenuItem
 from .forms import BookingForm
 from django.utils import timezone
+from . import availability
 from .availability import save_booking_with_table
 from .utils import send_booking_email
 from .forms import CustomUserCreationForm
@@ -12,7 +13,14 @@ from .forms import CustomUserCreationForm
 # Create your views here.
 
 def home(request):
-    return render(request, 'home.html')
+    return render(request, 'home.html', {
+        'menu_items': MenuItem.objects.order_by('id'),
+        'opening_time': availability.OPENING_TIME,
+        'last_booking_time': availability.LAST_BOOKING_TIME,
+        'seating_hours': int(availability.SEATING_LENGTH.total_seconds() // 3600),
+        'max_guests': availability.max_guests(),
+        'max_days_ahead': availability.MAX_DAYS_AHEAD,
+    })
 
 def register(request):
     if request.method == 'POST':
@@ -93,7 +101,7 @@ def cancel_booking(request, booking_id):
     return render(request, 'cancel_booking.html', {'booking': booking})
 
 def menu(request):
-    menu_items = MenuItem.objects.all()
+    menu_items = MenuItem.objects.order_by('id')
     return render(request, 'menu.html', {'menu_items': menu_items})
 
 @login_required

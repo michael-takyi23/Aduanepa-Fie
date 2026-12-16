@@ -2,6 +2,7 @@ from datetime import datetime, time, timedelta
 from unittest import mock
 from zoneinfo import ZoneInfo
 
+import cloudinary
 from django.contrib.auth.models import User
 from django.core import mail
 from django.test import TestCase
@@ -9,7 +10,7 @@ from django.urls import reverse
 
 from . import availability
 from .forms import BookingForm
-from .models import Booking, Table
+from .models import Booking, MenuItem, Table
 
 # Every test runs as if it were 10:00 on Monday 10 June 2030 in Leipzig
 BERLIN = ZoneInfo('Europe/Berlin')
@@ -239,3 +240,45 @@ class BookingViewTests(FrozenTimeTestCase):
         response = self.client.get(reverse('booking_detail', args=[booking.id]))
         self.assertContains(response, '20:30')
         self.assertContains(response, 'Table: 4')
+
+
+class PublicPageTests(FrozenTimeTestCase):
+
+    def setUp(self):
+        super().setUp()
+        MenuItem.objects.create(name='Waakye', description='Rice and beans', price='11.99', image='')
+
+    def test_home_shows_the_dishes_and_the_real_booking_rules(self):
+        response = self.client.get(reverse('home'))
+        self.assertContains(response, 'Waakye')
+        self.assertContains(response, '12:00 to 21:00')
+        self.assertContains(response, 'Up to 4')
+
+    def test_menu_shows_name_description_and_price(self):
+        response = self.client.get(reverse('menu'))
+        for text in ('Waakye', 'Rice and beans', '11.99'):
+            self.assertContains(response, text)
+
+    def test_dish_photos_come_from_cloudinary_at_a_small_size(self):
+        MenuItem.objects.create(name='Kelewele', description='Plantain', price='8.99',
+                                image='aduanepa-fie/menu/kelewele')
+        before = cloudinary.config().cloud_name
+        self.addCleanup(lambda: cloudinary.config(cloud_name=before))
+        cloudinary.config(cloud_name='demo')
+        response = self.client.get(reverse('menu'))
+        self.assertContains(response, 'https://res.cloudinary.com/demo/')
+        self.assertContains(response, 'w_800')
+
+    def test_visitor_can_sign_up_and_is_sent_back_to_log_in(self):
+        self.assertContains(self.client.get(reverse('register')), 'anywhere else')
+        response = self.client.post(reverse('register'), {
+            'username': 'kofi', 'email': 'kofi@example.com',
+            'password1': 'a-strong-password-123', 'password2': 'a-strong-password-123',
+        })
+        self.assertRedirects(response, reverse('login'))
+        self.assertTrue(User.objects.filter(username='kofi').exists())
+
+    def test_every_page_says_it_is_a_demo(self):
+        for name in ('home', 'menu', 'login', 'register'):
+            with self.subTest(page=name):
+                self.assertContains(self.client.get(reverse(name)), 'demo site')

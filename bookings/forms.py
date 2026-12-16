@@ -56,7 +56,7 @@ class BookingForm(forms.ModelForm):
         if largest:
             self.fields['guests'].widget.attrs['max'] = largest
             self.fields['guests'].help_text = (
-                f'Up to {largest} guests per table. For larger groups, please contact us.'
+                f'Up to {largest} guests per table. For a larger group, book more than one table.'
             )
 
     def clean_date(self):
@@ -75,7 +75,7 @@ class BookingForm(forms.ModelForm):
         largest = availability.max_guests()
         if largest and guests > largest:
             raise forms.ValidationError(
-                f'Our largest table seats {largest}. For larger groups, please contact us.'
+                f'Our largest table seats {largest}. For a larger group, book more than one table.'
             )
         return guests
 

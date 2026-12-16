@@ -1,14 +1,21 @@
 {% extends 'base.html' %}
+{% load static %}
 
-{% block title %}Cancel Booking{% endblock %}
+{% block title %}Cancel booking{% endblock %}
 
 {% block content %}
-    <h2>Cancel Booking</h2>
-    <p>Are you sure you want to cancel this booking?</p>
-    <p>Date: {{ booking.date }}, Time: {{ booking.time }}, Guests: {{ booking.guests }}</p>
-    <form method="post">
-        {% csrf_token %}
-        <button type="submit" class="btn btn-danger">Confirm Cancellation</button>
-        <a href="{% url 'my_bookings' %}" class="btn btn-secondary">Go Back</a>
-    </form>
+<div class="form-page">
+    <div class="form-page__photo"><img class="plate" src="{% static 'images/plate_kelewele.webp' %}" alt=""></div>
+    <div class="form-page__body">
+        <h1>Cancel this booking?</h1>
+        <p>Are you sure you want to cancel your table on {{ booking.date|date:"l j F" }} at {{ booking.time|time:"H:i" }} for {{ booking.guests }}? Someone else may take it.</p>
+        <form method="post" class="form">
+            {% csrf_token %}
+            <div class="actions">
+                <button type="submit" class="btn btn-danger btn-lg">Cancel booking</button>
+                <a href="{% url 'my_bookings' %}" class="btn btn-quiet btn-lg">Keep booking</a>
+            </div>
+        </form>
+    </div>
+</div>
 {% endblock %}

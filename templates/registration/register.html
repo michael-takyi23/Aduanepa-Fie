@@ -1,12 +1,24 @@
 {% extends 'base.html' %}
+{% load static %}
 
-{% block title %}Register{% endblock %}
+{% block title %}Sign up{% endblock %}
 
 {% block content %}
-    <h2>Register</h2>
-    <form method="post">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit" class="btn btn-primary">Register</button>
-    </form>
+<div class="form-page">
+    <div class="form-page__photo"><img class="plate" src="{% static 'images/plate_kelewele.webp' %}" alt=""></div>
+    <div class="form-page__body">
+        <h1>Create an account</h1>
+        <p>You need an account to book, change or cancel a table. This is a demo site, so choose a password you don’t use anywhere else.</p>
+        <form method="post" class="form">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {% for field in form %}{% include 'partials/field.html' %}{% endfor %}
+            <div class="actions">
+                <button type="submit" class="btn btn-primary btn-lg">Create account</button>
+                
+            </div>
+        </form>
+        <p class="form-page__switch">Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+    </div>
+</div>
 {% endblock %}

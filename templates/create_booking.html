@@ -1,12 +1,24 @@
 {% extends 'base.html' %}
+{% load static %}
 
-{% block title %}Book a Table{% endblock %}
+{% block title %}Book a table{% endblock %}
 
 {% block content %}
-    <h2>Book a Table</h2>
-    <form method="post">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit" class="btn btn-primary">Book Now</button>
-    </form>
+<div class="form-page">
+    <div class="form-page__photo"><img class="plate" src="{% static 'images/plate_jollof.webp' %}" alt=""></div>
+    <div class="form-page__body">
+        <h1>Book a table</h1>
+        <p>Choose when you’re coming and we’ll find you a table.</p>
+        <form method="post" class="form">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {% for field in form %}{% include 'partials/field.html' %}{% endfor %}
+            <div class="actions">
+                <button type="submit" class="btn btn-primary btn-lg">Book table</button>
+                
+            </div>
+        </form>
+        
+    </div>
+</div>
 {% endblock %}

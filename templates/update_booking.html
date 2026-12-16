@@ -1,14 +1,24 @@
-{% extends "base.html" %}
+{% extends 'base.html' %}
+{% load static %}
 
-{% block title %}Edit Booking{% endblock %}
+{% block title %}Change booking{% endblock %}
 
 {% block content %}
-    <h2>Edit Booking</h2>
-    <p>Currently: {{ booking.date|date:"D j M Y" }} at {{ booking.time|time:"H:i" }}, {{ booking.guests }} guest{{ booking.guests|pluralize }}.</p>
-    <form method="post">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit" class="btn btn-primary">Save Changes</button>
-        <a href="{% url 'my_bookings' %}" class="btn btn-secondary">Back</a>
-    </form>
+<div class="form-page">
+    <div class="form-page__photo"><img class="plate" src="{% static 'images/plate_jollof.webp' %}" alt=""></div>
+    <div class="form-page__body">
+        <h1>Change your booking</h1>
+        <p>Booked now: {{ booking.date|date:"D j M Y" }} at {{ booking.time|time:"H:i" }}, {{ booking.guests }} guest{{ booking.guests|pluralize }}.</p>
+        <form method="post" class="form">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {% for field in form %}{% include 'partials/field.html' %}{% endfor %}
+            <div class="actions">
+                <button type="submit" class="btn btn-primary btn-lg">Save changes</button>
+                <a href="{% url 'my_bookings' %}" class="btn btn-quiet btn-lg">Keep as it is</a>
+            </div>
+        </form>
+        
+    </div>
+</div>
 {% endblock %}
